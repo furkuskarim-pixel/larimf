@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autosender — Telegram рассылки с нескольких аккаунтов</title>
+    <!-- Font Awesome 6 (иконки) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* Стили почти без изменений, только убрал лишнее */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header {
+            padding: 24px 0;
+            border-bottom: 1px solid #e2e8f0;
+            background-color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 6px -2px rgba(0,0,0,0.03);
+        }
+
+        .header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-text span {
+            color: #3b82f6;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #3b82f6;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.1s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 16px -4px rgba(59,130,246,0.3);
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #3b82f6;
+            box-shadow: none;
+            border: 1.5px solid #3b82f6;
+        }
+
+        .btn-outline:hover {
+            background: #eef2ff;
+            color: #2563eb;
+            transform: none;
+        }
+
+        .hero {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #ffffff 0%, #f4f7fb 100%);
+        }
+
+        .hero .container {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .hero-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+
+        .hero-title span {
+            color: #3b82f6;
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 1.2rem;
+            color: #475569;
+            margin-bottom: 32px;
+            max-width: 550px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .hero-image {
+            flex: 1;
+            background: #e2e8f0;
+            border-radius: 32px;
+            padding: 40px 30px;
+            text-align: center;
+            background: linear-gradient(145deg, #ffffff, #f1f5f9);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .hero-image i {
+            font-size: 140px;
+            color: #3b82f6;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .hero-image p {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: -0.01em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+
+        .section-padding {
+            padding: 80px 0;
+        }
+
+        .bg-light {
+            background: #ffffff;
+        }
+
+        .bg-white {
+            background: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 12px 30px -8px rgba(0,0,0,0.05);
+            border: 1px solid #f0f2f5;
+            transition: all 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 40px -12px rgba(59,130,246,0.25);
+            border-color: #b3d0ff;
+        }
+
+        .feature-icon {
+            background: #eef2ff;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #3b82f6;
+            margin-bottom: 24px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: #475569;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            align-items: start;
+            margin-top: 40px;
+        }
+
+        .pricing-card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.05);
+            border: 1px solid #e9edf2;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .pricing-card.popular {
+            border: 2px solid #3b82f6;
+            transform: scale(1.02);
+            box-shadow: 0 30px 45px -15px rgba(59,130,246,0.25);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 30px;
+            background: #3b82f6;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .pricing-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .pricing-price {
+            margin-bottom: 30px;
+        }
+
+        .price-main {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .price-main small {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #64748b;
+        }
+
+        .price-alt {
+            color: #64748b;
+            margin-top: 6px;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 30px 0;
+        }
+
+        .pricing-features li {
+            padding: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .pricing-features i {
+            color: #3b82f6;
+            width: 20px;
+        }
+
+        .btn-pricing {
+            width: 100%;
+            text-align: center;
+        }
+
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .step {
+            flex: 1 1 200px;
+            text-align: center;
+            max-width: 220px;
+        }
+
+        .step-number {
+            background: #3b82f6;
+            color: white;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 auto 20px;
+            box-shadow: 0 12px 20px -8px #3b82f680;
+        }
+
+        .step h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: #475569;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .testimonial-card {
+            background: white;
+            border-radius: 28px;
+            padding: 30px;
+            box-shadow: 0 12px 25px -8px rgba(0,0,0,0.03);
+            border: 1px solid #edf2f7;
+        }
+
+        .testimonial-text {
+            font-size: 1.05rem;
+            font-style: italic;
+            margin: 20px 0;
+            color: #334155;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-avatar {
+            background: #d9e2ef;
+            width: 50px;
+            height: 50px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .author-info h5 {
+            font-weight: 600;
+        }
+
+        .author-info p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .faq-grid {
+            max-width: 800px;
+            margin: 40px auto 0;
+        }
+
+        .faq-item {
+            background: white;
+            border-radius: 20px;
+            padding: 24px 30px;
+            margin-bottom: 16px;
+            box-shadow: 0 5px 15px -5px rgba(0,0,0,0.03);
+            border: 1px solid #eef2f6;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 1.15rem;
+            cursor: pointer;
+        }
+
+        .faq-answer {
+            margin-top: 16px;
+            color: #475569;
+            border-top: 1px dashed #d1d9e6;
+            padding-top: 16px;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            border-radius: 50px;
+            padding: 70px 50px;
+            text-align: center;
+            margin: 60px 0;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .cta-desc {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-cta {
+            background: white;
+            color: #0f172a;
+            box-shadow: 0 8px 20px rgba(255,255,255,0.2);
+        }
+
+        .btn-cta:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .footer {
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 50px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .footer-social a {
+            color: #64748b;
+            font-size: 1.4rem;
+            margin-right: 20px;
+            transition: color 0.2s;
+        }
+
+        .footer-social a:hover {
+            color: #3b82f6;
+        }
+
+        .footer-links h5 {
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            text-decoration: none;
+            color: #475569;
+        }
+
+        .footer-links a:hover {
+            color: #3b82f6;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #94a3b8;
+            padding-top: 30px;
+            border-top: 1px solid #e9edf2;
+        }
+
+        @media (max-width: 900px) {
+            .hero .container {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-desc {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header .container {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 20px;
+            }
+            .hero-title {
+                font-size: 2.4rem;
+            }
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-paper-plane"></i></div>
+                <div class="logo-text">Auto<span>sender</span></div>
+            </div>
+            <nav class="nav-links">
+                <a href="#features">Возможности</a>
+                <a href="#pricing">Тарифы</a>
+                <a href="#how">Как работает</a>
+                <a href="#faq">FAQ</a>
+                <a href="#contacts">Контакты</a>
+                <a href="#buy" class="btn btn-outline">Купить</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-badge"><i class="fas fa-bolt" style="margin-right: 8px;"></i> Автоматизация Telegram</div>
+                    <h1 class="hero-title"><span>Массовые рассылки</span> с нескольких аккаунтов</h1>
+                    <p class="hero-desc">Autosender — инструмент для Telegram-рассылок, который помогает продвигать услуги, проекты или каналы. Экономит время и упрощает работу.</p>
+                    <div class="hero-buttons">
+                        <a href="#pricing" class="btn">Выбрать тариф</a>
+                        <a href="https://t.me/autosenderbyalgoritm_bot" target="_blank" class="btn btn-outline"><i class="fab fa-telegram" style="margin-right: 8px;"></i> Демо-бота</a>
+                    </div>
+                    <p style="margin-top: 25px; color: #64748b;"><i class="fas fa-shield-alt" style="color: #3b82f6;"></i> Анонимно · Безопасное хранение</p>
+                </div>
+                <div class="hero-image">
+                    <i class="fab fa-telegram-plane"></i>
+                    <p>Управляйте рассылками<br>из одного окна</p>
+                    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center; color: #2563eb;">
+                        <span><i class="fas fa-check-circle"></i> 3+ аккаунта</span>
+                        <span><i class="fas fa-check-circle"></i> до 5000/день</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Возможности (только то, что есть в описании) -->
+        <section id="features" class="section-padding bg-light">
+            <div class="container">
+                <h2 class="section-title">⚡ Возможности Autosender</h2>
+                <p class="section-subtitle">Всё необходимое для эффективных рассылок</p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-rocket"></i></div>
+                        <h3>Массовые рассылки</h3>
+                        <p>Отправляйте сообщения тысячам контактов автоматически. Экономьте часы ручного труда.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-users"></i></div>
+                        <h3>Работа с несколькими аккаунтами</h3>
+                        <p>Подключайте до 50 аккаунтов и распределяйте нагрузку между ними для увеличения охвата.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                        <h3>Настройка интервала отправки</h3>
+                        <p>Задавайте задержки между сообщениями, чтобы рассылка выглядела естественно.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-chart-simple"></i></div>
+                        <h3>Статистика рассылок</h3>
+                        <p>Отслеживайте количество доставленных сообщений, ошибки и эффективность кампаний.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Преимущества (только правдивые) -->
+        <section class="section-padding bg-white">
+            <div class="container">
+                <h2 class="section-title">🔒 Преимущества</h2>
+                <p class="section-subtitle">Почему выбирают Autosender</p>
+                <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px,1fr));">
+                    <div class="feature-card" style="text-align: center;">
+                        <div class="feature-icon" style="margin: 0 auto 20px;"><i class="fas fa-mask"></i></div>
+                        <h3>Анонимность</h3>
+                        <p>Ваши данные не передаются третьим лицам. Аккаунты используются напрямую.</p>
+                    </div>
+                    <div class="feature-card" style="text-align: center;">
+                        <div class="feature-icon" style="margin: 0 auto 20px;"><i class="fas fa-lock"></i></div>
+                        <h3>Безопасное хранение</h3>
+                        <p>Сессии и данные шифруются и хранятся локально, доступны только вам.</p>
+                    </div>
+                    <div class="feature-card" style="text-align: center;">
+                        <div class="feature-icon" style="margin: 0 auto 20px;"><i class="fas fa-rotate"></i></div>
+                        <h3>Автоматические обновления</h3>
+                        <p>Бот обновляется автоматически, вы всегда пользуетесь актуальной версией.</p>
+                    </div>
+                    <div class="feature-card" style="text-align: center;">
+                        <div class="feature-icon" style="margin: 0 auto 20px;"><i class="fas fa-clock"></i></div>
+                        <h3>Стабильная работа</h3>
+                        <p>Бот работает без сбоев 24/7, рассылки выполняются по расписанию.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Как работает (коротко) -->
+        <section id="how" class="section-padding bg-light">
+            <div class="container">
+                <h2 class="section-title">🚀 Начать просто</h2>
+                <p class="section-subtitle">Несколько шагов до первой рассылки</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Приобретите доступ</h4>
+                        <p>Выберите тариф и оплатите криптовалютой через бота</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Добавьте аккаунты</h4>
+                        <p>Подключите нужное количество Telegram-аккаунтов</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Настройте рассылку</h4>
+                        <p>Загрузите список получателей, напишите сообщение и выберите интервал</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h4>Запустите</h4>
+                        <p>Запустите кампанию и следите за статистикой</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Тарифы (без лишних опций) -->
+        <section id="pricing" class="section-padding bg-white">
+            <div class="container">
+                <h2 class="section-title">💰 Тарифы</h2>
+                <p class="section-subtitle">Цены в гривнах и рублях. Оплата криптовалютой.</p>
+                <div class="pricing-grid">
+                    <!-- Базовый -->
+                    <div class="pricing-card">
+                        <div class="pricing-name">Базовый</div>
+                        <div class="pricing-price">
+                            <div class="price-main">240₴ <small>/ 400₽</small></div>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> 3 аккаунта</li>
+                            <li><i class="fas fa-check"></i> 5 одновременных рассылок</li>
+                            <li><i class="fas fa-check"></i> Интервал от 2 минут</li>
+                            <li><i class="fas fa-check"></i> До 100 сообщений/день</li>
+                            <li><i class="fas fa-check"></i> Базовая статистика</li>
+                        </ul>
+                        <a href="https://t.me/chikatilo110" target="_blank" class="btn btn-pricing">Написать в поддержку</a>
+                    </div>
+                    <!-- PRO (популярный) -->
+                    <div class="pricing-card popular">
+                        <div class="popular-badge">🔥 Популярный</div>
+                        <div class="pricing-name">PRO</div>
+                        <div class="pricing-price">
+                            <div class="price-main">390₴ <small>/ 650₽</small></div>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> 10 аккаунтов</li>
+                            <li><i class="fas fa-check"></i> 15 рассылок</li>
+                            <li><i class="fas fa-check"></i> Интервал от 1.5 минут</li>
+                            <li><i class="fas fa-check"></i> До 500 сообщений/день</li>
+                            <li><i class="fas fa-check"></i> Поддержка медиа</li>
+                            <li><i class="fas fa-check"></i> Приоритетная поддержка</li>
+                        </ul>
+                        <a href="https://t.me/chikatilo110" target="_blank" class="btn btn-pricing">Написать в поддержку</a>
+                    </div>
+                    <!-- Ultimate -->
+                    <div class="pricing-card">
+                        <div class="pricing-name">Ultimate</div>
+                        <div class="pricing-price">
+                            <div class="price-main">650₴ <small>/ 1100₽</small></div>
+                        </div>
+                        <ul class="pricing-features">
+                            <li><i class="fas fa-check"></i> 50 аккаунтов</li>
+                            <li><i class="fas fa-check"></i> 30 рассылок</li>
+                            <li><i class="fas fa-check"></i> Интервал от 1 минуты</li>
+                            <li><i class="fas fa-check"></i> До 5000 сообщений/день</li>
+                            <li><i class="fas fa-check"></i> Приоритетная поддержка 24/7</li>
+                        </ul>
+                        <a href="https://t.me/chikatilo110" target="_blank" class="btn btn-pricing">Написать в поддержку</a>
+                    </div>
+                </div>
+                <p style="text-align: center; margin-top: 40px; color: #475569;"><i class="fas fa-coins" style="color: #f59e0b;"></i> Принимаем USDT (TRC20), Bitcoin, Ethereum. Напишите <strong>@chikatilo110</strong> для оплаты.</p>
+            </div>
+        </section>
+
+        <!-- Отзывы (общие, без конкретики) -->
+        <section class="section-padding bg-light">
+            <div class="container">
+                <h2 class="section-title">❤️ Отзывы клиентов</h2>
+                <p class="section-subtitle">Реальные люди, реальные результаты</p>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card">
+                        <i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i>
+                        <div class="testimonial-text">«Пользуюсь уже месяц. Всё работает стабильно, поддержка отвечает быстро. Рассылки доходят, аккаунты в порядке.»</div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar"><i class="fas fa-user"></i></div>
+                            <div class="author-info">
+                                <h5>Алексей</h5>
+                                <p>Тариф PRO</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i>
+                        <div class="testimonial-text">«Отличный бот для рассылок. Удобно настраивать интервалы, видно статистику. Сэкономил кучу времени.»</div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar"><i class="fas fa-user"></i></div>
+                            <div class="author-info">
+                                <h5>Екатерина</h5>
+                                <p>Тариф Ultimate</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i><i class="fas fa-star" style="color: #fbbf24;"></i>
+                        <div class="testimonial-text">«Брал базовый тариф, чтобы попробовать. Всё интуитивно понятно. Теперь планирую перейти на PRO.»</div>
+                        <div class="testimonial-author">
+                            <div class="author-avatar"><i class="fas fa-user"></i></div>
+                            <div class="author-info">
+                                <h5>Дмитрий</h5>
+                                <p>Тариф Базовый</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ (без антиспам мифов) -->
+        <section id="faq" class="section-padding bg-white">
+            <div class="container">
+                <h2 class="section-title">❓ Часто задаваемые вопросы</h2>
+                <div class="faq-grid">
+                    <div class="faq-item">
+                        <div class="faq-question">Безопасно ли использовать бота? <i class="fas fa-chevron-down"></i></div>
+                        <div class="faq-answer">Да, данные аккаунтов хранятся в зашифрованном виде и не передаются никуда. Вы контролируете все сессии.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Что можно отправлять? <i class="fas fa-chevron-down"></i></div>
+                        <div class="faq-answer">Текст, фото, видео, файлы. Поддерживаются все основные типы сообщений Telegram.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Как происходит оплата? <i class="fas fa-chevron-down"></i></div>
+                        <div class="faq-answer">Вы пишете @chikatilo110, выбираете тариф, получаете адрес криптокошелька (USDT, BTC, ETH). После оплаты доступ активируется автоматически.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Можно ли попробовать бесплатно? <i class="fas fa-chevron-down"></i></div>
+                        <div class="faq-answer">Да, напишите @chikatilo110 и запросите демо-доступ на ограниченный период.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question">Что делать, если бот не подошёл? <i class="fas fa-chevron-down"></i></div>
+                        <div class="faq-answer">В течение 24 часов после покупки мы вернём средства за вычетом комиссии сети.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA финальный -->
+        <section id="buy" class="container">
+            <div class="cta-section">
+                <h2 class="cta-title">Готовы начать?</h2>
+                <p class="cta-desc">Напишите в поддержку или переходите в бота, чтобы выбрать тариф.</p>
+                <div class="cta-buttons">
+                    <a href="https://t.me/chikatilo110" target="_blank" class="btn btn-cta"><i class="fab fa-telegram"></i> Написать @chikatilo110</a>
+                    <a href="https://t.me/autosenderbyalgoritm_bot" target="_blank" class="btn btn-outline" style="border-color: white; color: white;"><i class="fas fa-robot"></i> Перейти в бота</a>
+                </div>
+                <p style="margin-top: 30px; font-size: 1rem;"><i class="fas fa-coins"></i> Оплата криптовалютой</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" id="contacts">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-logo">
+                        <div class="logo-icon" style="width: 40px; height: 40px; font-size: 20px;"><i class="fas fa-paper-plane"></i></div>
+                        <span style="font-weight: 700; font-size: 1.5rem;">Auto<span style="color:#3b82f6;">sender</span></span>
+                    </div>
+                    <p style="color: #475569; margin-bottom: 20px;">Инструмент для Telegram-рассылок.</p>
+                    <div class="footer-social">
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h5>Продукт</h5>
+                    <ul>
+                        <li><a href="#features">Возможности</a></li>
+                        <li><a href="#pricing">Тарифы</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h5>Поддержка</h5>
+                    <ul>
+                        <li><a href="https://t.me/chikatilo110" target="_blank">@chikatilo110</a></li>
+                        <li><a href="mailto:support@autosender.example">support@autosender.example</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h5>Бот</h5>
+                    <ul>
+                        <li><a href="https://t.me/autosenderbyalgoritm_bot" target="_blank">@autosenderbyalgoritm_bot</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Autosender. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.faq-question').forEach(item => {
+            item.addEventListener('click', () => {
+                const answer = item.nextElementSibling;
+                if (answer.style.display === 'none' || answer.style.display === '') {
+                    answer.style.display = 'block';
+                    item.querySelector('i').classList.remove('fa-chevron-down');
+                    item.querySelector('i').classList.add('fa-chevron-up');
+                } else {
+                    answer.style.display = 'none';
+                    item.querySelector('i').classList.remove('fa-chevron-up');
+                    item.querySelector('i').classList.add('fa-chevron-down');
+                }
+            });
+        });
+        document.querySelectorAll('.faq-answer').forEach(ans => ans.style.display = 'none');
+    </script>
+</body>
+</html>
